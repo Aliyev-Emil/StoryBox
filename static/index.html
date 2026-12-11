@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Box</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#1c2330;--muted:#667085;--line:#dfe3ea;--accent:#2b5c8f;--accent-ink:#fff;--bad:#b42318;--good:#1a7f4b;
+--c-character:#c8372d;--c-location:#2e8b57;--c-event:#2b5c8f;--c-item:#b9770e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--panel:#1b212b;--ink:#e8ecf2;--muted:#9aa4b2;--line:#2c3441;--accent:#6aa3dd;--accent-ink:#0d1117;--bad:#f0877d;--good:#58c58a;
+--c-character:#ef8077;--c-location:#62c58d;--c-event:#6aa3dd;--c-item:#e0a94a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+h1,h2{margin:0;font-weight:650}h1{font-size:20px}h2{font-size:16px;margin-bottom:12px}
+header{display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav{display:flex;gap:4px;flex:1}
+nav button{background:none;border:0;padding:8px 14px;border-radius:6px;color:var(--muted);font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1040px;margin:0 auto;padding:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+label{display:block;margin:12px 0 4px;font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}.row .grow{flex:1 1 200px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.uid{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+td.desc{color:var(--muted);max-width:340px}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;border:1.5px solid;font-size:13px}
+.tag.character{color:var(--c-character)}.tag.location{color:var(--c-location)}.tag.event{color:var(--c-event)}.tag.item{color:var(--c-item)}
+.off{opacity:.5}
+.msg{margin-top:10px;font-size:14px}.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
+.banner{background:var(--panel);border:1px solid var(--bad);border-left-width:4px;border-radius:8px;padding:12px 16px;margin-bottom:20px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(480px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+#login{max-width:380px;margin:12vh auto;padding:0 20px}
+header .hint{white-space:nowrap}
+.hidden{display:none!important}
+.scroll{overflow-x:auto}
+code{background:var(--bg);padding:2px 6px;border-radius:4px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <div class="row" style="justify-content:space-between"><h1 data-t="Story Box"></h1><button class="btn langBtn"></button></div>
+  <label for="tok" data-t="Device token"></label>
+  <input id="tok" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.05em">
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="loginBtn" data-t="Log in"></button></div>
+  <p id="loginMsg" class="msg err"></p>
+  <p class="hint" data-t="The token is shown on the box's screen the first time it connects to Wi-Fi. Hold the button for 5 seconds to show it again."></p>
+</section>
+
+<div id="app" class="hidden">
+<header>
+  <h1 data-t="Story Box"></h1>
+  <nav role="tablist">
+    <button role="tab" id="t-cards" aria-selected="true" data-t="Cards"></button>
+    <button role="tab" id="t-settings" aria-selected="false" data-t="Settings"></button>
+  </nav>
+  <span class="hint" id="whoami" style="margin:0"></span>
+  <button class="btn langBtn"></button>
+  <button class="btn" id="logoutBtn" data-t="Log out"></button>
+</header>
+<main>
+  <section id="cards">
+    <div id="coverage" class="banner hidden"></div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:14px">
+        <input id="search" class="grow" data-tp="Search cards">
+        <select id="catFilter" style="width:auto"></select>
+        <button class="btn primary" id="addBtn" data-t="Add card"></button>
+        <button class="btn" id="importBtn" data-t="Import"></button>
+        <a class="btn" href="/api/cards-export" download="cards.json" style="text-decoration:none" data-t="Export"></a>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>UID</th><th data-t="Category"></th><th data-t="Name"></th><th data-t="Description"></th><th data-t="On"></th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p id="cardsMsg" class="msg"></p>
+      <p id="empty" class="hint hidden" data-t="No cards yet. Add one, or import a cards file."></p>
+    </div>
+  </section>
+
+  <section id="settings" class="hidden">
+    <div class="panel">
+      <h2 data-t="Story"></h2>
+      <label for="language" data-t="Story language"></label><select id="language"></select>
+      <label for="length" data-t="Length"></label><select id="length"></select>
+      <label for="voice" data-t="Voice"></label><select id="voice"></select>
+      <p class="hint" data-t="The voice list changes with the language."></p>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="saveSettings" data-t="Save settings"></button><span id="saveMsg" class="msg"></span></div>
+    </div>
+    <div class="panel">
+      <h2 data-t="This box"></h2>
+      <p class="hint" data-t="These cards and settings belong to this box only. Anyone with its token can log in, so keep it private."></p>
+    </div>
+  </section>
+</main>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle"></h2>
+  <label for="fUid">UID</label><input id="fUid" placeholder="04A32B1C5D6E80" autocomplete="off">
+  <p class="hint" data-t="Letters and numbers from the scanned tag. Colons and spaces are removed."></p>
+  <label for="fCat" data-t="Category"></label><select id="fCat"></select>
+  <label for="fName" data-t="Name"></label><input id="fName">
+  <label for="fDesc" data-t="Description"></label><textarea id="fDesc" rows="3"></textarea>
+  <p class="hint" data-t="One or two sentences. The story writer reads this."></p>
+  <p id="dlgMsg" class="msg err"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button class="btn" id="dlgCancel" data-t="Cancel"></button><button class="btn primary" id="dlgSave" data-t="Save card"></button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = ['character','location','event','item'];
+const REQUIRED = ['character','location','event'];
+let cards = [], cfg = null, editing = null, me = null;
+
+/* ---------- interface language ---------- */
+const ZH = {
+'Story Box':'故事盒','Device token':'设备令牌','Log in':'登录','Log out':'退出登录',
+"The token is shown on the box's screen the first time it connects to Wi-Fi. Hold the button for 5 seconds to show it again.":'第一次连接 Wi-Fi 时，令牌会显示在盒子的屏幕上。长按按钮 5 秒可以再次显示。',
+'Cards':'卡片','Settings':'设置','Box {0}':'盒子 {0}',
+'Search cards':'搜索卡片','All categories':'全部类别','Add card':'添加卡片','Edit card':'编辑卡片','Import':'导入','Export':'导出',
+'Category':'类别','Name':'名称','Description':'描述','On':'启用','Edit':'编辑','Delete':'删除','Use this card':'使用此卡片',
+'No cards yet. Add one, or import a cards file.':'还没有卡片。请添加，或导入卡片文件。',
+'character':'角色','location':'地点','event':'事件','item':'物品','short':'短','medium':'中','long':'长',
+'words':'词','characters':'字',
+'Story':'故事','Story language':'故事语言','Length':'长度','Voice':'语音','The voice list changes with the language.':'语音列表会随语言变化。',
+'Simplified Mandarin Chinese':'简体中文（普通话）','English':'英语','Save settings':'保存设置',
+'This box':'这个盒子','These cards and settings belong to this box only. Anyone with its token can log in, so keep it private.':'这些卡片和设置只属于这个盒子。任何知道令牌的人都能登录，请妥善保管。',
+'Letters and numbers from the scanned tag. Colons and spaces are removed.':'扫描标签得到的字母和数字，冒号和空格会被自动去除。',
+'One or two sentences. The story writer reads this.':'一两句话即可，故事生成时会参考它。','Cancel':'取消','Save card':'保存卡片',
+'Card saved':'卡片已保存','Card updated':'卡片已更新','Card deleted':'卡片已删除','Settings saved':'设置已保存',
+'Delete “{0}”? This cannot be undone.':'删除“{0}”？此操作无法撤销。','Imported: {0} added, {1} updated':'已导入：新增 {0} 张，更新 {1} 张',', {0} skipped ({1})':'，跳过 {0} 张（{1}）',
+'That file is not valid JSON':'该文件不是有效的 JSON','Enter the token shown on the box':'请输入盒子屏幕上显示的令牌',
+'No active cards in: {0}. The box cannot make a story until each required category has a card.':'以下类别没有启用的卡片：{0}。每个必填类别都有卡片后，盒子才能生成故事。',
+'Please log in':'请登录','Unknown device token. Turn the box on and connect it to Wi-Fi first.':'找不到这个设备令牌。请先打开盒子并连接 Wi-Fi。',
+'Too many attempts. Try again in a few minutes.':'尝试次数过多，请几分钟后再试。','Request failed':'请求失败','Some fields are invalid':'部分字段无效'
+};
+let ui = 'en';
+try { ui = localStorage.getItem('ui') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch(e){}
+const t = (k, ...a) => { let s = ui === 'zh' && ZH[k] ? ZH[k] : k; a.forEach((v,i) => s = s.replace('{'+i+'}', v)); return s; };
+function applyLang(){
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); e.setAttribute('aria-label', t(e.dataset.tp)); });
+  document.querySelectorAll('.langBtn').forEach(b => { b.textContent = ui === 'zh' ? 'English' : '中文'; b.setAttribute('aria-label', 'Language / 语言'); });
+  document.documentElement.lang = ui; document.title = t('Story Box');
+  if (me) $('whoami').textContent = t('Box {0}', me.device);
+  buildCats();
+  if (cfg) buildLangOptions();
+  if (editing !== undefined && $('dlg').open) $('dlgTitle').textContent = t(editing ? 'Edit card' : 'Add card');
+  renderCards();
+}
+function setLang(l){ ui = l; try { localStorage.setItem('ui', l); } catch(e){} document.querySelectorAll('.msg').forEach(m => m.textContent = ''); applyLang(); }
+document.querySelectorAll('.langBtn').forEach(b => b.onclick = () => setLang(ui === 'zh' ? 'en' : 'zh'));
+
+/* ---------- helpers ---------- */
+async function api(path, method='GET', body){
+  const r = await fetch(path, {method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  let data = null; try { data = await r.json(); } catch(e){}
+  if (r.status === 401 && path !== '/api/login'){ showLogin(); throw new Error('Please log in'); }
+  if (!r.ok){
+    const d = data && data.detail;
+    throw new Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Some fields are invalid' : 'Request failed');
+  }
+  return data;
+}
+function say(el, text, ok){ el.textContent = t(text); el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function el(tag, props = {}, ...kids){ const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; }
+
+/* ---------- login ---------- */
+function showLogin(){ me = null; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('tok').focus(); }
+async function start(){
+  try { me = await api('/api/me'); showApp(); } catch(e){ showLogin(); }
+}
+async function showApp(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('whoami').textContent = t('Box {0}', me.device);
+  await Promise.all([loadCards(), loadSettings()]);
+}
+$('loginBtn').onclick = async () => {
+  const tok = $('tok').value.trim();
+  if (!tok){ say($('loginMsg'), 'Enter the token shown on the box'); return; }
+  try {
+    await api('/api/login','POST',{token: tok});
+    $('tok').value = ''; $('loginMsg').textContent = '';
+    me = await api('/api/me'); showApp();
+  } catch(e){ say($('loginMsg'), e.message); }
+};
+$('tok').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('logoutBtn').onclick = async () => { await api('/api/logout','POST'); cards = []; cfg = null; showLogin(); };
+
+/* ---------- tabs ---------- */
+function tab(name){
+  ['cards','settings'].forEach(x => { $(x).classList.toggle('hidden', x !== name); $('t-'+x).setAttribute('aria-selected', x === name); });
+}
+$('t-cards').onclick = () => tab('cards');
+$('t-settings').onclick = () => tab('settings');
+
+/* ---------- cards ---------- */
+function buildCats(){
+  const f = $('catFilter'), keepF = f.value, keepC = $('fCat').value;
+  f.replaceChildren(el('option',{value:'',textContent:t('All categories')}));
+  $('fCat').replaceChildren();
+  CATS.forEach(c => { f.append(el('option',{value:c,textContent:t(c)})); $('fCat').append(el('option',{value:c,textContent:t(c)})); });
+  f.value = keepF; if (keepC) $('fCat').value = keepC;
+}
+async function loadCards(){ cards = await api('/api/cards'); renderCards(); }
+function renderCards(){
+  const q = $('search').value.trim().toLowerCase(), cat = $('catFilter').value;
+  const shown = cards.filter(c => (!cat || c.category === cat) &&
+    (!q || [c.uid,c.name,c.description].some(v => v.toLowerCase().includes(q))));
+  const body = $('rows'); body.replaceChildren();
+  shown.forEach(c => {
+    const on = el('input',{type:'checkbox',checked:!!c.enabled,title:t('Use this card')}); on.setAttribute('aria-label', t('Use this card') + ': ' + c.name);
+    on.onchange = () => save(c.uid, {...c, enabled:on.checked}, 'Card updated');
+    const tr = el('tr',{className:c.enabled?'':'off'},
+      el('td',{className:'uid',textContent:c.uid}),
+      el('td',{}, el('span',{className:'tag '+c.category,textContent:t(c.category)})),
+      el('td',{textContent:c.name}), el('td',{className:'desc',textContent:c.description}),
+      el('td',{},on),
+      el('td',{}, el('div',{className:'row'},
+        el('button',{className:'btn',textContent:t('Edit'),onclick:() => openDlg(c)}),
+        el('button',{className:'btn danger',textContent:t('Delete'),onclick:() => remove(c)}))));
+    body.append(tr);
+  });
+  $('empty').classList.toggle('hidden', cards.length > 0);
+  const have = new Set(cards.filter(c => c.enabled).map(c => c.category));
+  const missing = REQUIRED.filter(c => !have.has(c));
+  $('coverage').textContent = missing.length ? t('No active cards in: {0}. The box cannot make a story until each required category has a card.', missing.map(m => t(m)).join(', ')) : '';
+  $('coverage').classList.toggle('hidden', !missing.length || !me);
+}
+$('search').oninput = renderCards; $('catFilter').onchange = renderCards;
+
+function openDlg(c){
+  editing = c ? c.uid : null;
+  $('dlgTitle').textContent = t(c ? 'Edit card' : 'Add card');
+  $('fUid').value = c ? c.uid : ''; $('fCat').value = c ? c.category : 'character';
+  $('fName').value = c ? c.name : ''; $('fDesc').value = c ? c.description : '';
+  $('dlgMsg').textContent = ''; $('dlg').showModal(); $('fUid').focus();
+}
+$('addBtn').onclick = () => openDlg(null);
+$('dlgCancel').onclick = () => $('dlg').close();
+$('dlgSave').onclick = async () => {
+  const d = {uid:$('fUid').value, category:$('fCat').value, name:$('fName').value, description:$('fDesc').value,
+             enabled: editing ? cards.find(c => c.uid === editing).enabled : 1};
+  try {
+    await (editing ? api('/api/cards/'+encodeURIComponent(editing),'PUT',d) : api('/api/cards','POST',d));
+    $('dlg').close(); await loadCards(); say($('cardsMsg'), 'Card saved', true);
+  } catch(e){ $('dlgMsg').textContent = t(e.message); }
+};
+async function save(uid, d, okText){
+  try { await api('/api/cards/'+encodeURIComponent(uid),'PUT',d); await loadCards(); say($('cardsMsg'), okText, true); }
+  catch(e){ say($('cardsMsg'), e.message); await loadCards(); }
+}
+async function remove(c){
+  if (!confirm(t('Delete “{0}”? This cannot be undone.', c.name))) return;
+  try { await api('/api/cards/'+encodeURIComponent(c.uid),'DELETE'); await loadCards(); say($('cardsMsg'), 'Card deleted', true); }
+  catch(e){ say($('cardsMsg'), e.message); }
+}
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const r = await api('/api/cards-import','POST', JSON.parse(await f.text()));
+    await loadCards();
+    $('cardsMsg').textContent = t('Imported: {0} added, {1} updated', r.added, r.updated) + (r.errors.length ? t(', {0} skipped ({1})', r.errors.length, r.errors[0]) : '');
+    $('cardsMsg').className = 'msg ' + (r.errors.length ? 'err' : 'ok');
+  } catch(err){ say($('cardsMsg'), err instanceof SyntaxError ? 'That file is not valid JSON' : err.message); }
+  e.target.value = '';
+};
+
+/* ---------- settings ---------- */
+function lengthLabel(L, v){
+  const range = (L.ranges || {})[v];
+  if (!range) return t(v);
+  const unit = t(L.unit === 'words' ? 'words' : 'characters');
+  const name = ui === 'zh' ? t(v) : v.charAt(0).toUpperCase() + v.slice(1);
+  return ui === 'zh' ? `${name}（${range} ${unit}）` : `${name} (${range} ${unit})`;
+}
+function fillSettings(keep = {}){
+  const L = cfg.langs[$('language').value];
+  $('length').replaceChildren(...L.lengths.map(v => el('option',{value:v,textContent:lengthLabel(L, v)})));
+  $('voice').replaceChildren(...L.voices.map(v => el('option',{value:v,textContent:v})));
+  if (keep.length && L.lengths.includes(keep.length)) $('length').value = keep.length;
+  if (keep.voice && L.voices.includes(keep.voice)) $('voice').value = keep.voice;
+}
+function buildLangOptions(){
+  const keep = {language:$('language').value || cfg.language, length:$('length').value, voice:$('voice').value};
+  $('language').replaceChildren(...Object.entries(cfg.langs).map(([k,v]) => el('option',{value:k,textContent:t(v.name)})));
+  $('language').value = keep.language; fillSettings(keep);
+}
+async function loadSettings(){
+  cfg = await api('/api/settings');
+  $('language').value = '';
+  $('language').replaceChildren(...Object.entries(cfg.langs).map(([k,v]) => el('option',{value:k,textContent:t(v.name)})));
+  $('language').value = cfg.language; fillSettings({length:cfg.length, voice:cfg.voice});
+}
+$('language').onchange = () => fillSettings();
+$('saveSettings').onclick = async () => {
+  try {
+    cfg = await api('/api/settings','PUT',{language:$('language').value,length:$('length').value,voice:$('voice').value});
+    say($('saveMsg'),'Settings saved',true);
+  } catch(e){ say($('saveMsg'), e.message); }
+};
+
+applyLang();
+start();
+</script>
+</body>
+</html>

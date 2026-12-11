@@ -1,0 +1,196 @@
+{
+  "cards": [
+    {
+      "uid": "11",
+      "category": "character",
+      "name": "Little Boy",
+      "description": "A curious and adventurous young boy."
+    },
+    {
+      "uid": "12",
+      "category": "character",
+      "name": "Magic Monkey",
+      "description": "A clever monkey with magical powers."
+    },
+    {
+      "uid": "13",
+      "category": "character",
+      "name": "Little Princess",
+      "description": "A kind and brave princess."
+    },
+    {
+      "uid": "14",
+      "category": "character",
+      "name": "Dragon",
+      "description": "A powerful dragon who can fly, breathe fire, and sometimes be surprisingly friendly."
+    },
+    {
+      "uid": "15",
+      "category": "character",
+      "name": "Brave Girl Warrior",
+      "description": "A fearless young warrior who protects others and never gives up."
+    },
+    {
+      "uid": "16",
+      "category": "character",
+      "name": "Goblin",
+      "description": "A mischievous little creature who loves causing trouble."
+    },
+    {
+      "uid": "362ED8D2",
+      "category": "character",
+      "name": "Sneaky Fox",
+      "description": "A clever and sneaky fox who uses tricks to get what it wants."
+    },
+    {
+      "uid": "18",
+      "category": "character",
+      "name": "Rival",
+      "description": "A competitive character who constantly challenges the main character."
+    },
+    {
+      "uid": "19",
+      "category": "character",
+      "name": "Pirate",
+      "description": "An adventurous pirate who sails the seas."
+    },
+    {
+      "uid": "21",
+      "category": "location",
+      "name": "Forest",
+      "description": "A mysterious forest filled with tall trees, hidden paths, and magical creatures."
+    },
+    {
+      "uid": "22",
+      "category": "location",
+      "name": "Castle",
+      "description": "An ancient castle with tall towers, secret rooms, and hidden passages."
+    },
+    {
+      "uid": "23",
+      "category": "location",
+      "name": "Ocean/Underwater",
+      "description": "A vast underwater world filled with colorful fish, sunken ships, and mysterious sea creatures."
+    },
+    {
+      "uid": "24",
+      "category": "location",
+      "name": "Space",
+      "description": "A mysterious universe filled with distant planets, stars, and strange alien worlds."
+    },
+    {
+      "uid": "25",
+      "category": "location",
+      "name": "Mountain Village",
+      "description": "A peaceful village surrounded by tall mountains, snowy peaks, and winding paths."
+    },
+    {
+      "uid": "26",
+      "category": "location",
+      "name": "Cave",
+      "description": "A dark underground cave filled with hidden tunnels, strange sounds, and secret treasures."
+    },
+    {
+      "uid": "B4BD0CF4",
+      "category": "location",
+      "name": "Ancient Temple",
+      "description": "An abandoned ancient temple containing mysterious symbols, forgotten secrets, and magical artifacts."
+    },
+    {
+      "uid": "31",
+      "category": "event",
+      "name": "Find Hidden Treasure",
+      "description": "Discover a hidden treasure chest by following mysterious clues and solving puzzles."
+    },
+    {
+      "uid": "32",
+      "category": "event",
+      "name": "Rescue a Friend",
+      "description": "Go on a dangerous adventure to save a friend who is trapped or in trouble."
+    },
+    {
+      "uid": "33",
+      "category": "event",
+      "name": "Magical Journey",
+      "description": "Embark on an exciting journey through a world filled with magic and unexpected surprises."
+    },
+    {
+      "uid": "34",
+      "category": "event",
+      "name": "Find a Lost Animal",
+      "description": "Search for a missing animal and help it safely return home."
+    },
+    {
+      "uid": "35",
+      "category": "event",
+      "name": "Solve a Mystery",
+      "description": "Investigate strange events, collect clues, and discover the truth behind a mystery."
+    },
+    {
+      "uid": "36",
+      "category": "event",
+      "name": "Explore a New Place",
+      "description": "Discover an unfamiliar world, such as a magical portal, distant planet, or hidden kingdom."
+    },
+    {
+      "uid": "D948659D",
+      "category": "event",
+      "name": "Clever Test",
+      "description": "Complete a challenging task that requires intelligence, creativity, and problem-solving rather than physical strength."
+    },
+    {
+      "uid": "38",
+      "category": "event",
+      "name": "Magical Transformation",
+      "description": "Witness or experience a magical transformation that changes a character or object into something completely different."
+    },
+    {
+    "uid": "41",
+    "category": "item",
+    "name": "Magic Box",
+    "description": "A mysterious box that can contain magical surprises, hidden treasures, or unexpected secrets."
+    },
+    {
+    "uid": "42",
+    "category": "item",
+    "name": "Magic Potion",
+    "description": "A magical liquid that can give special abilities, heal injuries, or transform whoever drinks it."
+    },
+    {
+    "uid": "43",
+    "category": "item",
+    "name": "Treasure Map",
+    "description": "An ancient map showing clues and directions to a hidden treasure."
+    },
+    {
+    "uid": "44",
+    "category": "item",
+    "name": "Gold Staff",
+    "description": "A magical golden staff that can grow longer or shorter whenever its owner wishes."
+    },
+    {
+    "uid": "45",
+    "category": "item",
+    "name": "Horse",
+    "description": "A loyal and fast horse that helps characters travel across distant lands."
+    },
+    {
+    "uid": "46",
+    "category": "item",
+    "name": "Magic Paintbrush",
+    "description": "An enchanted paintbrush that brings anything drawn with it to life."
+    },
+    {
+    "uid": "47",
+    "category": "item",
+    "name": "Cloak of Invisibility",
+    "description": "A mysterious cloak that makes whoever wears it completely invisible."
+    },
+    {
+    "uid": "48",
+    "category": "item",
+    "name": "Magic Wand",
+    "description": "A powerful wand that allows its owner to cast spells and perform magical tricks."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+openai
+edge-tts
+python-dotenv
+httpx
+psycopg[binary]
+psycopg-pool

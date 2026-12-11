@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: story-box
+    runtime: python
+    region: singapore     # next to the Supabase database (ap-southeast-1) and closest to China
+    plan: free            # change to "starter" so it never sleeps
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: so login rate limiting sees each visitor's real IP, not Render's proxy
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEEPSEEK_API_KEY
+        sync: false       # you type these in the Render dashboard
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
