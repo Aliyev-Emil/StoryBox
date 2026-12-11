@@ -12,7 +12,7 @@
 #include <Adafruit_ST7735.h>
 #include <U8g2_for_Adafruit_GFX.h>
 #include <stdarg.h>
-#include <WiFiManager.h>   // "WiFiManager" by tzapu
+#include <WiFiManager.h>   
 #include <Preferences.h>
 
 #define PN_CLK  8
@@ -24,7 +24,7 @@
 
 const int BUTTON_PIN = 3;
 // Button: short press = make a story, hold 2 s = clear the round,
-//         hold 5 s = show the device token, hold 10 s = open the Wi-Fi setup page
+// hold 5 s = show the device token, hold 10 s = open the Wi-Fi setup page
 const uint32_t LONG_PRESS_MS  = 2000;
 const uint32_t TOKEN_PRESS_MS = 5000;
 const uint32_t SETUP_PRESS_MS = 10000;
@@ -43,13 +43,11 @@ const int VOLUME = 12;             // 0 to 21
 #define TFT_RST  38
 
 
-// The one server every box talks to. Change this when the real server is online.
-// Use your Render address with https, e.g. "https://story-box.onrender.com" (no trailing slash).
-// For testing on your own computer you can still use "http://192.168.1.50:8000".
-const char* SERVER_BASE = "https://YOUR-APP.onrender.com";
 
-// Wi-Fi name and password are saved by WiFiManager. The device token is made by the box itself
-// on its first Wi-Fi connection, kept in flash, and is also the login for the website.
+// For testing on your own computer, use "http://192.168.1.50:8000".
+const char* SERVER_BASE = "https://story-box-75de.onrender.com";
+
+
 Preferences prefs;
 String deviceToken;     // e.g. ABCDEFGHJKLMNPQR (shown as ABCD-EFGH-JKLM-NPQR)
 String apName;          // the box's own setup network
@@ -71,7 +69,7 @@ bool playing = false;
 uint32_t playStart = 0;
 
 
-// Display layout for the 128x160 TFT using a 12px Chinese font.
+
 const int LINE_HEIGHT = 14;
 const int SCREEN_LINES = 11;
 const int ZONE_LINES = 2;
@@ -83,17 +81,18 @@ bool oledReady = false;
 std::vector<String> zoneUids[3];
 String labelFor(const String& uid);
 
-// ---------- Story pages, turned in step with the audio ----------
+
 std::vector<String> storyLines;
 String currentStoryTitle;
 int currentStoryPage = 0;
-const uint32_t STORY_PAGE_MS = 7000;     // fallback: ms per page when the server sends no timings
+const uint32_t STORY_PAGE_MS = 7000;     
 const int STORY_LINES_PER_PAGE = 9;
-std::vector<uint32_t> pageStartMs;       // audio time (ms) at which each page should appear
-uint32_t lastAudioSec = 0xFFFFFFFF;      // for smoothing the library's whole-second clock
+std::vector<uint32_t> pageStartMs;       
+uint32_t lastAudioSec = 0xFFFFFFFF;      
 uint32_t lastAudioTick = 0;
 
-// Split UTF-8 text by complete characters and wrap it to the display width.
+
+
 std::vector<String> wrapUtf8Text(const String& text, int maxWidth) {
   std::vector<String> lines;
   String line;
@@ -218,7 +217,7 @@ void prepareStoryPages(const String& title, const String& story) {
   currentStoryPage = 0;
 }
 
-// Number of characters (not bytes) in a UTF-8 string
+
 int utf8Count(const String& s) {
   int n = 0;
   for (size_t i = 0; i < s.length(); i++) {
@@ -227,10 +226,7 @@ int utf8Count(const String& s) {
   return n;
 }
 
-// Work out when each page should appear.
-// The server sends, per spoken sentence: start time, duration, and number of characters.
-// We know how many characters come before each page, so we find that spot inside the right
-// sentence and interpolate between the sentence's start and end.
+
 void computePageTimes(const std::vector<uint32_t>& sStart,
                       const std::vector<uint32_t>& sDur,
                       const std::vector<uint32_t>& sChars) {
@@ -251,7 +247,7 @@ void computePageTimes(const std::vector<uint32_t>& sStart,
                   sStart.size() == sChars.size() && sumSent > 0 && totalChars > 0;
 
   for (int p = 0; p < pages; p++) {
-    if (!haveSync) {                            // no timings: just turn pages on a timer
+    if (!haveSync) {                           
       pageStartMs.push_back(p * STORY_PAGE_MS);
       continue;
     }
@@ -271,16 +267,16 @@ void computePageTimes(const std::vector<uint32_t>& sStart,
   }
 }
 
-// How far into the audio are we, in milliseconds?
-// The library counts whole seconds, so we add the time since its last tick for a smoother value.
+
+
 uint32_t playbackMs() {
   uint32_t sec = audio.getAudioCurrentTime();
   if (sec != lastAudioSec) {
     lastAudioSec = sec;
     lastAudioTick = millis();
   }
-  if (sec == 0 && millis() - playStart > 6000) {      // the library clock never started: estimate
-    return millis() - playStart - 1500;               // ~1.5 s guess for stream start-up
+  if (sec == 0 && millis() - playStart > 6000) {     
+    return millis() - playStart - 1500;           
   }
   uint32_t extra = millis() - lastAudioTick;
   if (extra > 999) extra = 999;
@@ -298,7 +294,7 @@ void updateStoryPage() {
   }
 
   static uint32_t lastDebug = 0;
-  if (millis() - lastDebug > 5000) {                  // so you can check the timing in the Serial Monitor
+  if (millis() - lastDebug > 5000) {                 
     lastDebug = millis();
     Serial.printf("audio %u ms, page %d of %d\n", now, target + 1, (int)pageStartMs.size());
   }
@@ -334,16 +330,14 @@ void logPrintf(const char* fmt, ...) {
   logMessage(s);
 }
 
-// Audio library messages go to Serial only: refreshing the screen for each one can make the sound stutter
+
 void my_audio_info(Audio::msg_t m) {
   Serial.printf("%s: %s\n", m.s, m.msg);
 }
 
 bool registerDevice();
 
-// Starts an HTTP or HTTPS request depending on SERVER_BASE.
-// HTTPS here does not check the server's certificate (setInsecure): the traffic is encrypted,
-// and the device token is the only secret. Pin Render's root certificate if you want to be stricter.
+
 WiFiClient plainClient;
 WiFiClientSecure tlsClient;
 bool beginHttp(HTTPClient& http, const String& url) {
@@ -379,14 +373,14 @@ String requestStory(const std::vector<String>& cards) {
     beginHttp(http, String(SERVER_BASE) + "/story");
     http.addHeader("Content-Type", "application/json");
     http.addHeader("X-Device-Token", deviceToken);
-    http.setTimeout(65000);   // DeepSeek + TTS; 65535 ms is the most HTTPClient accepts (it is a 16-bit value)
+    http.setTimeout(65000);   // DeepSeek + TTS;
     int code = http.POST(body);
     if (code == 200) {
       String resp = http.getString();
       http.end();
       return resp;
     }
-    if (code > 0) Serial.println(http.getString());   // the server's explanation
+    if (code > 0) Serial.println(http.getString());   
     http.end();
     if (code == 401 && attempt == 0 && registerDevice()) continue;   // server did not know this box yet
     logPrintf("HTTP error: %d", code);
@@ -415,7 +409,7 @@ void loadSettings() {
   apName = n;
 }
 
-// Make this box's token once. Called after Wi-Fi is up, when the chip's random generator is truly random.
+
 void ensureDeviceToken() {
   if (deviceToken.length() == 16) return;
   const char* alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O or 1/I
@@ -434,7 +428,7 @@ String prettyToken() {
          deviceToken.substring(8, 12) + "-" + deviceToken.substring(12, 16);
 }
 
-// Tell the server this box exists. The first call creates its account; later calls do nothing.
+
 bool registerDevice() {
   HTTPClient http;
   beginHttp(http, String(SERVER_BASE) + "/box/register");
@@ -449,7 +443,7 @@ bool registerDevice() {
 }
 
 void waitForButtonPress() {
-  while (digitalRead(BUTTON_PIN) == LOW) delay(10);          // let go first if it is still held
+  while (digitalRead(BUTTON_PIN) == LOW) delay(10);         
   while (true) {
     if (digitalRead(BUTTON_PIN) == LOW) {
       delay(30);
@@ -460,7 +454,7 @@ void waitForButtonPress() {
   while (digitalRead(BUTTON_PIN) == LOW) delay(10);
 }
 
-// Full-screen token page. Stays until the button is pressed.
+
 void showTokenScreen() {
   Serial.println("Device token: " + prettyToken());
   if (!oledReady) return;
@@ -488,12 +482,13 @@ void showTokenScreen() {
     prefs.putBool("tokshown", true);
     prefs.end();
   }
-  tft.fillScreen(ST77XX_BLACK);                              // back to the normal screen
+  tft.fillScreen(ST77XX_BLACK);                            
   showZones();
   updateOLED();
 }
 
-// Shown on the box's screen while its own setup network is open
+
+
 void showSetupScreen() {
   Serial.printf("Setup network: %s  password: %s\n", apName.c_str(), apPass.c_str());
   if (!oledReady) return;
@@ -505,8 +500,8 @@ void showSetupScreen() {
   drawBlock(8, 3, "在页面里选择家里的 Wi-Fi 并填写密码", ST77XX_WHITE);
 }
 
-// Connect with the saved Wi-Fi. If there is none (or it fails), open the box's own setup network.
-// force = true opens the setup page even if the saved Wi-Fi works (button held for 10 s).
+
+
 void runWiFiSetup(bool force) {
   WiFi.mode(WIFI_STA);
   WiFiManager wm;
@@ -553,7 +548,7 @@ String readUid(Adafruit_PN532& nfc) {
   return s;
 }
 
-// Download the card list (uid -> name, category) so the box can show names and check categories
+
 bool fetchCards() {
   lastFetch = millis();
   HTTPClient http;
@@ -593,13 +588,13 @@ bool fetchCards() {
   return true;
 }
 
-// Name to show for a UID (falls back to the UID itself)
+
 String labelFor(const String& uid) {
   auto it = cardInfo.find(uid);
   return it != cardInfo.end() ? it->second.name : uid;
 }
 
-// Which required categories are still missing? Empty string = all present (or list not loaded)
+
 String missingCategories() {
   if (cardInfo.empty()) return "";
   const char* required[] = {"character", "location", "event"};
@@ -619,7 +614,6 @@ String missingCategories() {
 }
 
 void addCard(const String& s, int zone) {
-  // Unknown UID: the card may have been added on the website just now, so refresh (at most every 10 s)
   if (!cardInfo.empty() && cardInfo.find(s) == cardInfo.end() && millis() - lastFetch > 10000) {
     fetchCards();
   }
@@ -687,7 +681,7 @@ void generateAndPlay() {
 
   prepareStoryPages(title, storyText);
 
-  // Sentence timings from the server -> the time each page should appear
+
   std::vector<uint32_t> sStart, sDur, sChars;
   for (JsonVariant v : resp["sentence_start_ms"].as<JsonArray>()) sStart.push_back(v.as<uint32_t>());
   for (JsonVariant v : resp["sentence_dur_ms"].as<JsonArray>())   sDur.push_back(v.as<uint32_t>());
