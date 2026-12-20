@@ -357,3 +357,6 @@ Box requests carry the device token in the `X-Device-Token` header.
 - Story Box on one Alibaba Cloud server (moved from Render + Supabase, which are unreachable in mainland China)
 - Device-token accounts, admin website, per-box cards and settings
 - Two NFC readers, story audio with pages synced to the voice, TFT screen
+
+
+© 2026 ALL FOR ONE. All rights reserved. This code is proprietary and may not be copied or used without permission.
