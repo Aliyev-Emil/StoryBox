@@ -1,0 +1,29 @@
+:root{
+  color-scheme:light;
+  --purple:#ad3d69;--purple2:#df85a8;--purple3:#f6c4d8;--tint:#fce7ef;
+  --green:#4b792b;--green3:#e3f1d9;--red:#a02f48;--red3:#f8dce4;--grey:#776572;--grey3:#e4d7df;
+  --bg:#fff8fb;--side:#fff2f7;--panel:#fff;--field:#fff3f8;--line:#efdce6;--ink:#2e2e33;--ink2:#40343d;--muted:#6d5b68;
+  --shadow:0 16px 44px rgba(201,85,127,.13)
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --purple:#e38bad;--purple2:#e79bbb;--purple3:#643047;--tint:#442737;--bg:#231a21;--side:#2a1d26;--panel:#31222c;
+  --field:#3a2935;--line:#503a47;--ink:#fff4f9;--ink2:#f0dce7;--muted:#d0b3c4;--green:#a6ce84;--green3:#32452e;
+  --red:#ffadc2;--red3:#5b2d3d;--grey:#c1acb8;--grey3:#53404e;--shadow:0 16px 40px rgba(0,0,0,.28)
+}
+body{font-family:"Poppins","Noto Sans SC",Outfit,PuHuiTi,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+h1,h2,h3{font-weight:700}
+#login{background:radial-gradient(ellipse at 8% 10%,var(--tint),transparent 62%),radial-gradient(ellipse at 96% 90%,var(--green3),transparent 52%),var(--bg)}
+.lcard{border:1px solid var(--line);border-radius:28px}
+.lart{background:linear-gradient(145deg,#95365d,#aa416b 48%,#813653)}
+.lart p,.help p{color:#fff1f7}
+.lart .brand-kicker{display:block;color:#ffedf5;font-size:12px;letter-spacing:.18em;font-weight:700;margin-bottom:10px}
+.lform{background:var(--panel)}
+.btn,.btn.sm,.nav,.pill{border-radius:999px}
+.btn.primary,.help,.help .q span,.avatar,.switch input:checked+span{background:#ac3d69;color:#fff}
+.btn.primary{border-color:#ac3d69}
+.btn.primary:hover{background:#8b3054;border-color:#8b3054}
+.brand-home{align-self:flex-start;color:var(--purple);text-decoration:none;font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;background:var(--tint)}
+.ltop{justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.side .brand-home{margin:0 8px 12px}
+.brand-home:hover{text-decoration:underline}
