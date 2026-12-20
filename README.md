@@ -11,6 +11,10 @@ The box's mascot, **小绿 (Little Green)**, a green crocodile, reacts on screen
 
 Parents manage their box's cards and story settings on the website, logging in with the box's own device token.
 
+<p align="center">
+  <img src="Photo%26Video/Main_Photo.jpg" alt="The Story Box with its story cards" width="480">
+</p>
+
 ---
 
 ## Contents
@@ -84,6 +88,7 @@ two options), plays it, lets the child choose, then calls `/story/branch/finish`
 
 ```
 StoryTelling/
+├── Photo&Video/                   Photos and videos of the box
 ├── C++/
 │   ├── main/                      Box firmware (upload this one)
 │   │   ├── main.ino               Everything the box does
@@ -113,6 +118,10 @@ StoryTelling/
 ---
 
 ## Hardware
+
+<p align="center">
+  <img src="Photo%26Video/Interior.jpg" alt="Inside the Story Box: speaker, screen, status LEDs, NFC readers, ESP32-S3 and wiring" width="480">
+</p>
 
 | Part | Connection (GPIO) |
 |---|---|
